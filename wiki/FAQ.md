@@ -40,7 +40,7 @@ Open settings → **Whitelist** → **Export**. Save the JSON file somewhere saf
 
 ## Does this extension send anything to a server?
 
-No. Wipeout Auto makes zero network requests. All logic runs locally; all data stays in `chrome.storage.local`. See [PRIVACY.md](https://github.com/johngplma/wipeout-auto/blob/main/PRIVACY.md).
+No. Wipeout Auto makes zero network requests. All logic runs locally; all data stays in `chrome.storage.local`. See [PRIVACY.md](https://github.com/johndevplma/wipeout-auto/blob/main/PRIVACY.md).
 
 ## How is this different from Cookie AutoDelete?
 

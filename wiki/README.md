@@ -1,6 +1,6 @@
 # Wiki source
 
-These markdown files are the source for the [Wipeout Auto GitHub Wiki](https://github.com/johngplma/wipeout-auto/wiki). They live in the main repo so they version with the code; GitHub serves them from a separate `wipeout-auto.wiki.git` repository.
+These markdown files are the source for the [Wipeout Auto GitHub Wiki](https://github.com/johndevplma/wipeout-auto/wiki). They live in the main repo so they version with the code; GitHub serves them from a separate `wipeout-auto.wiki.git` repository.
 
 ## Publishing changes to the wiki
 
@@ -8,7 +8,7 @@ GitHub wikis are stored in a sibling git repo. To push these files to the live w
 
 ```sh
 # one-time clone of the wiki repo (alongside your main checkout)
-git clone https://github.com/johngplma/wipeout-auto.wiki.git
+git clone https://github.com/johndevplma/wipeout-auto.wiki.git
 
 # from the main repo, sync the contents of wiki/ into the wiki repo
 cp wiki/*.md ../wipeout-auto.wiki/

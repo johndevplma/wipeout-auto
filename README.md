@@ -80,7 +80,7 @@ Needs Node 20 or later; nothing to install.
 
 ## Documentation
 
-Full user docs live in the [GitHub Wiki](https://github.com/johngplma/wipeout-auto/wiki) — installation, whitelist semantics (apex vs. wildcard, ccTLDs), category reference, settings, activity log, and FAQ. The source for the wiki is in [`wiki/`](wiki/).
+Full user docs live in the [GitHub Wiki](https://github.com/johndevplma/wipeout-auto/wiki) — installation, whitelist semantics (apex vs. wildcard, ccTLDs), category reference, settings, activity log, and FAQ. The source for the wiki is in [`wiki/`](wiki/).
 
 ## Privacy
 

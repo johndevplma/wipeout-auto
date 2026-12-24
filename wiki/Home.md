@@ -24,4 +24,4 @@ Whitelisted domains keep their cookies, localStorage, and IndexedDB by default â
 
 ## Privacy
 
-Wipeout Auto runs entirely locally. No telemetry, no analytics, no network requests. All data (whitelist, settings, logs) lives in `chrome.storage.local` on your machine. See [PRIVACY.md](https://github.com/johngplma/wipeout-auto/blob/main/PRIVACY.md) in the repo for the full policy.
+Wipeout Auto runs entirely locally. No telemetry, no analytics, no network requests. All data (whitelist, settings, logs) lives in `chrome.storage.local` on your machine. See [PRIVACY.md](https://github.com/johndevplma/wipeout-auto/blob/main/PRIVACY.md) in the repo for the full policy.

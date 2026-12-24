@@ -10,7 +10,7 @@ Use this if you want to install from source, contribute, or run a fork.
 
 1. Clone or download the repository:
    ```sh
-   git clone https://github.com/johngplma/wipeout-auto.git
+   git clone https://github.com/johndevplma/wipeout-auto.git
    ```
 2. Open `chrome://extensions/` in Chrome (or any Chromium browser — Edge, Brave, Arc, Vivaldi).
 3. Toggle **Developer mode** on (top right).
@@ -35,7 +35,7 @@ A welcome page asks where you want to stay logged in. Nothing is cleaned automat
 | `alarms` | Run cleanups on time even if Chrome has put the extension to sleep. |
 | `host_permissions: <all_urls>` | Cleanups must work on any domain you visit. The extension never reads page contents. |
 
-No data leaves your machine. See [PRIVACY.md](https://github.com/johngplma/wipeout-auto/blob/main/PRIVACY.md) for details.
+No data leaves your machine. See [PRIVACY.md](https://github.com/johndevplma/wipeout-auto/blob/main/PRIVACY.md) for details.
 
 ## Updating
 
