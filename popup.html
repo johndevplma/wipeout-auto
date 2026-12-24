@@ -12,6 +12,11 @@
         <h1>Wipeout Auto</h1>
       </header>
 
+      <div id="notice" class="notice" hidden>
+        <span id="notice-text"></span>
+        <button type="button" id="notice-action" class="btn btn-primary"></button>
+      </div>
+
       <section id="host-block" class="host-block" hidden>
         <div id="host-info" class="host-info"></div>
         <button type="button" id="clean-now" class="btn-clean">
@@ -19,13 +24,14 @@
         </button>
       </section>
 
-      <div id="status" class="status" hidden></div>
+      <div id="status" class="status" role="status" hidden></div>
 
       <div id="content"></div>
 
       <div id="last-cleaned" class="last-cleaned" hidden></div>
 
       <footer class="footer">
+        <button type="button" id="pause" class="btn-link">Pause cleaning</button>
         <button type="button" id="open-settings" class="btn-link">
           Open Settings
           <span class="btn-link-arrow" aria-hidden="true">→</span>
@@ -34,6 +40,8 @@
     </main>
 
     <script src="lib/domain-utils.js"></script>
+    <script src="lib/store.js"></script>
+    <script src="lib/cookies.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

@@ -98,11 +98,26 @@
         <div class="setting-row">
           <label for="auto-delay">Auto-cleanup delay</label>
           <div class="setting-control">
-            <input type="number" id="auto-delay" min="0" max="30" step="1" />
-            <span class="hint"
-              >seconds (0–30, max enforced by the browser's service worker
-              lifetime)</span
-            >
+            <input type="number" id="auto-delay" min="0" max="3600" step="1" />
+            <span class="hint">seconds after a site's last tab closes</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label for="navigate-delay">Delay when changing sites</label>
+          <div class="setting-control">
+            <input
+              type="number"
+              id="navigate-delay"
+              min="0"
+              max="3600"
+              step="1"
+            />
+            <span class="hint">seconds after a tab goes to another site</span>
+            <p class="hint">
+              Keep this long enough to sign in or pay on another site and come
+              back.
+            </p>
           </div>
         </div>
 
@@ -128,11 +143,11 @@
               <span>Enable full sweep on browser startup</span>
             </label>
             <p class="hint">
-              When enabled, on every browser startup all non-whitelisted domains
-              are cleaned per-domain, plus a global clear of cache, downloads,
-              form data, and history. These categories are not individually
-              configurable.
+              Cleans every non-whitelisted site when the browser starts, plus
+              the browser-wide data ticked here. History of whitelisted sites
+              stays if you turned off History for them above.
             </p>
+            <ul id="sweep-categories" class="category-list sweep-list"></ul>
           </div>
         </div>
       </section>
@@ -166,11 +181,15 @@
             <tbody id="logs-body"></tbody>
           </table>
         </div>
+        <button type="button" id="logs-more" class="btn-ghost logs-more" hidden>
+          Show more
+        </button>
         <p id="logs-empty" class="empty" hidden>No activity yet.</p>
       </section>
     </main>
 
     <script src="lib/domain-utils.js"></script>
+    <script src="lib/store.js"></script>
     <script src="settings.js"></script>
   </body>
 </html>

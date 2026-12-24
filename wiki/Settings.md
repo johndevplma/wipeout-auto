@@ -8,12 +8,15 @@ Theme picker: **System**, **Light**, **Dark**. "System" follows your operating s
 
 ## Auto-cleanup delay
 
-The grace period between a tab closing (or navigating away from a domain) and the cleanup actually firing. Reopening the domain in a new tab during this window cancels the pending cleanup.
+The grace period between a site's last tab closing and its cleanup. Reopening the site in time cancels it. Pending cleanups survive a browser restart.
 
-- Range: **0–30 seconds**, default **5 seconds**
-- Why the 30-second cap: in MV3, service workers can be killed when idle. `setTimeout` keeps the worker alive only briefly. Capping at 30 s means cleanups always fire reliably.
+- Range: **0–3600 seconds**, default **5 seconds**
 
-Set this to `0` if you want cleanups to fire instantly with no grace period — useful for kiosk-style setups.
+## Delay when changing sites
+
+The grace period when a tab goes from one site to another. It's longer so you can sign in or pay on another site and come back.
+
+- Range: **0–3600 seconds**, default **300 seconds**
 
 ## Categories to clear
 
@@ -28,26 +31,34 @@ Defaults are described in [Categories](Categories).
 
 When enabled, every browser startup triggers a sweep:
 
-1. Enumerate every domain you have cookies for.
-2. For each non-whitelisted domain, run the same cleanup as a per-tab cleanup (using the **non-whitelisted** category profile).
-3. Run a global pass for HTTP cache, downloads, form data, and history. (These categories are not per-origin clearable, so they can't be selectively skipped.)
+1. Find every site you have cookies for or have visited since it was last cleaned.
+2. Clean each one that isn't whitelisted, using the **non-whitelisted** category profile.
+3. Clear the browser-wide data you left ticked: HTTP cache, downloads list, form data, and history.
 
-> **First run is special.** To avoid spamming the activity log on first install, the very first sweep clears everything globally and writes a single `startup-initial` log entry.
+The first sweep after install writes one summary entry to the activity log.
+
+With the toggle off, sites that were open when you quit the browser are left alone.
 
 Disable this toggle if you only want per-tab cleanups and no startup pass.
 
+## Pausing
+
+**Pause cleaning** in the popup stops all automatic cleaning, and the icon shows **II**. Sites you close meanwhile are cleaned when you resume. **Clean Now** still works.
+
 ## Reset to defaults
 
-Restores the auto-cleanup delay, full-sweep toggle, and category toggles to their defaults. **Theme is not reset** (it's stored separately) and the **whitelist is not touched**.
+Restores the delays, startup-sweep options, and category toggles to their defaults. **Theme is not reset** (it's stored separately) and the **whitelist is not touched**.
 
 ## Where settings are stored
 
 All settings live in `chrome.storage.local`:
 
 - `whitelist` — your whitelisted domains
-- `settings` — auto-delay, full-sweep toggle, category toggles
+- `settings` — delays, startup-sweep options, category toggles
 - `theme` — appearance preference
 - `logs` — the activity log
-- `flags.initialSweepComplete` — internal one-shot flag for first-run behavior
+- `sites` — sites waiting to be cleaned
+- `paused` — whether automatic cleaning is paused
+- `flags` — first-run state
 
 Uninstalling the extension deletes all of this. Use the [whitelist export](Whitelist#import--export-json) before uninstalling if you want to keep your list.

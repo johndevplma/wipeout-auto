@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="lib/theme.js"></script>
+    <link rel="stylesheet" href="settings.css" />
+    <title>Welcome to Wipeout Auto</title>
+  </head>
+  <body>
+    <main class="settings">
+      <header class="settings-header">
+        <img
+          src="icons/icon-wipeout.svg"
+          alt=""
+          class="settings-logo"
+          width="40"
+          height="40"
+        />
+        <h1>Welcome to Wipeout Auto</h1>
+      </header>
+
+      <div id="setup">
+        <section class="card">
+          <h2>Where do you want to stay logged in?</h2>
+          <p class="hint">
+            Wipeout Auto deletes a site's cookies, stored data, and history
+            after you leave it, which logs you out. Choose the sites to keep.
+            Nothing is cleaned automatically until you press Start cleaning.
+          </p>
+          <ul id="sites" class="welcome-sites"></ul>
+          <form id="add-form" class="add-form" autocomplete="off">
+            <input
+              type="text"
+              id="add-input"
+              aria-label="Add another site"
+              placeholder="Add another site, like example.com"
+              spellcheck="false"
+            />
+            <button type="submit">Add</button>
+          </form>
+          <div id="add-error" class="error" role="alert"></div>
+        </section>
+
+        <section class="card">
+          <h2>Clean when the browser starts</h2>
+          <label class="toggle-row">
+            <input type="checkbox" id="full-sweep" checked />
+            <span>Clean every site I haven't chosen, at each startup</span>
+          </label>
+          <p class="hint">
+            This also clears the browser's cache, downloads list, form data, and
+            history. You can pick which ones in Settings.
+          </p>
+        </section>
+
+        <div class="welcome-actions">
+          <button type="button" id="start" class="btn-primary">
+            Start cleaning
+          </button>
+          <p class="hint">You can change all of this later in Settings.</p>
+        </div>
+      </div>
+
+      <section id="done" class="card" hidden>
+        <h2>Wipeout Auto is on</h2>
+        <p class="hint">
+          To stay logged in somewhere else, open that site, click the Wipeout
+          Auto icon in the toolbar, and choose Keep me logged in.
+        </p>
+        <button type="button" id="open-settings" class="btn-ghost">
+          Open Settings
+        </button>
+      </section>
+    </main>
+
+    <script src="lib/domain-utils.js"></script>
+    <script src="lib/store.js"></script>
+    <script src="welcome.js"></script>
+  </body>
+</html>

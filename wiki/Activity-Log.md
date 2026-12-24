@@ -10,8 +10,8 @@ Every cleanup writes one row to the activity log on the settings page. Use it to
 | **Trigger** | What caused the cleanup. See [Triggers](#triggers) below. |
 | **Domain** | The cleanup target. `<full-sweep>` and `<global>` are special markers for sweep-level passes. |
 | **Whitelist** | `apex-match`, `wildcard-match:<entry>`, or `not-whitelisted`. Adds `(forced)` if the user clicked **Clean Now** to override a whitelist match. |
-| **Cleared** | Comma-separated list of categories actually cleared (depends on the active category toggles). |
-| **Cookies** | Best-effort cookie count at the moment of cleanup. `0` if cookies weren't a target category. |
+| **Cleared** | Categories actually cleared. **Not fully cleared** lists any that failed; those cleanups are retried. |
+| **Cookies** | Cookies deleted. `(2 kept)` means two were left because a whitelisted or still-open site uses them. |
 
 ## Triggers
 
@@ -20,7 +20,7 @@ Every cleanup writes one row to the activity log on the settings page. Use it to
 | `tab-cleanup` | Last tab on a domain closed or navigated away. |
 | `manual-clean` | You clicked **Clean Now** from the popup. |
 | `startup-sweep` | Per-domain pass during a browser-startup full sweep. |
-| `startup-initial` | The first sweep after install (single global entry). |
+| `startup-initial` | The first sweep after install, summarized in one entry. It respects the whitelist. |
 
 ## Filtering
 

@@ -29,17 +29,21 @@ Matches the apex `example.com` **and** every subdomain under it.
 
 > **Tip:** for most real-world sites, the wildcard is what you want — auth tokens are usually shared across `accounts.<service>.com`, `api.<service>.com`, and similar.
 
+## Shared cookies
+
+Subdomains often share cookies set for the whole site (`.example.com`). If any whitelisted entry relies on such a cookie, it's kept even when another subdomain is cleaned.
+
 ## Adding entries
 
 ### From the popup
 
-Click the toolbar icon while on the site you care about. Up to three suggestions appear:
+Click the toolbar icon on the site and choose **Keep me logged in**. This whitelists the whole site: on `mail.google.com` it adds `*.google.com`.
 
-1. **Parent-wildcard** — e.g. `*.google.com` when you're on `mail.google.com`. Whitelists the whole org.
-2. **Self-wildcard** — `*.<current-host>`. Whitelists this host and any of its subdomains.
-3. **Apex** — the exact current host.
+For finer control, open **Choose exactly what to whitelist**:
 
-Click **Whitelist** next to the option you want.
+1. **Exact host**
+2. **Self-wildcard** — `*.<current-host>`. This host and its subdomains.
+3. **Parent-wildcard** — e.g. `*.google.com` when you're on `mail.google.com`.
 
 ### From the settings page
 
@@ -50,6 +54,8 @@ Validation rules:
 - No schemes (`https://`) or paths
 - Wildcards must be of the form `*.example.com`
 - IPs are allowed but only as apex entries
+- A leading `www.` is dropped
+- Wildcards over unrelated sites, like `*.co.uk` or `*.github.io`, are rejected
 
 ## Country-code TLDs and regional sites
 

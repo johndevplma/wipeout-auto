@@ -6,6 +6,8 @@ Wipeout Auto can clear six categories of site data. Each can be toggled independ
 
 Small text files that store session tokens, login state, preferences, tracking IDs, etc. Clearing cookies almost always logs you out of a site.
 
+Cookies shared across a site (such as `.example.com`) are kept while a whitelisted or still-open subdomain uses them.
+
 - **Default for non-whitelisted**: cleared
 - **Default for whitelisted**: kept
 
@@ -46,13 +48,12 @@ The browser's URL history entries for the domain. Clearing means visited links w
 
 ## Categories not in the per-domain settings
 
-A few categories are **not** per-origin clearable in Chrome's API and are therefore handled only during the [startup full sweep](Settings#browser-startup-full-sweep) as a global pass:
+These belong to the whole browser rather than to one site, so they're only handled by the [startup full sweep](Settings#browser-startup-full-sweep), where each has its own toggle:
 
 - **HTTP cache** — the browser's standard request cache.
 - **Downloads** — your downloads list (the files themselves are not deleted).
 - **Form data** — autofill suggestions for forms.
-
-These are also cleared during the very first sweep after install.
+- **History** — all history. If History is off for whitelisted domains, their history is kept.
 
 ## Picking your defaults
 

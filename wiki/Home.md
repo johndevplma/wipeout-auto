@@ -8,8 +8,8 @@ A Chromium-based browser extension that automatically clears browsing data when 
 
 Wipeout Auto watches for two events and runs cleanups:
 
-1. **Tab cleanup** — when the last tab on a domain closes (or the only tab navigates away), the site's data is cleared after a short delay.
-2. **Startup full sweep** — when the browser starts, every domain that isn't whitelisted gets cleaned, plus a global pass for HTTP cache, downloads, form data, and history.
+1. **Tab cleanup** — when the last tab on a domain closes (or the only tab goes to another site), the site's data is cleared after a delay.
+2. **Startup full sweep** — when the browser starts, every domain that isn't whitelisted gets cleaned, plus the HTTP cache, downloads list, form data, and history if you leave those on.
 
 Whitelisted domains keep their cookies, localStorage, and IndexedDB by default — so you stay logged in. Everything else can be configured per-category.
 

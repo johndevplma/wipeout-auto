@@ -505,6 +505,47 @@ button {
   background: var(--bg-subtle);
 }
 
+.logs-more {
+  margin-top: 12px;
+}
+
+.log-failed {
+  color: var(--danger);
+}
+
+.sweep-list {
+  margin-top: 10px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ── Welcome page ──────────────────────────────────────── */
+.welcome-sites {
+  list-style: none;
+  margin: 0 0 16px 0;
+  padding: 0;
+}
+
+.welcome-sites li {
+  padding: 6px 0;
+}
+
+.welcome-sites .domain {
+  font-weight: 500;
+}
+
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.welcome-actions .hint {
+  margin: 0;
+}
+
 /* ── Responsive ────────────────────────────────────────── */
 @media (max-width: 640px) {
   .settings {

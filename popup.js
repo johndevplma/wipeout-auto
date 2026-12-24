@@ -3,6 +3,8 @@
 // toggle each one, and runs Clean Now on the cleanup-domain (apex form).
 
 const Utils = self.WipeoutDomainUtils;
+const Store = self.WipeoutStore;
+const Cookies = self.WipeoutCookies;
 
 const hostBlockEl = document.getElementById("host-block");
 const hostInfoEl = document.getElementById("host-info");
@@ -10,6 +12,10 @@ const contentEl = document.getElementById("content");
 const lastCleanedEl = document.getElementById("last-cleaned");
 const statusEl = document.getElementById("status");
 const cleanNowBtn = document.getElementById("clean-now");
+const noticeEl = document.getElementById("notice");
+const noticeTextEl = document.getElementById("notice-text");
+const noticeActionBtn = document.getElementById("notice-action");
+const pauseBtn = document.getElementById("pause");
 
 // Tracks the cleanup target for the active tab. Set during render(); used by
 // the Clean Now click handler. Null when the tab isn't cleanable.
@@ -19,11 +25,26 @@ document.getElementById("open-settings").addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });
 
+pauseBtn.addEventListener("click", async () => {
+  await chrome.storage.local.set({ paused: true });
+  await renderNotice();
+});
+
+noticeActionBtn.addEventListener("click", async () => {
+  if ((await Store.getStatus()) === "setup") {
+    await chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+    window.close();
+    return;
+  }
+  await chrome.storage.local.set({ paused: false });
+  await renderNotice();
+});
+
 cleanNowBtn.addEventListener("click", async () => {
   if (!cleanupDomain) return;
 
   // If the cleanup target is whitelisted, confirm the override.
-  const whitelist = await getWhitelist();
+  const whitelist = await Store.getWhitelist();
   const match = Utils.getWhitelistMatch(cleanupDomain, whitelist);
   let overrideWhitelist = false;
   if (match.matched) {
@@ -42,14 +63,16 @@ cleanNowBtn.addEventListener("click", async () => {
     const response = await chrome.runtime.sendMessage({
       action: "cleanDomain",
       domain: cleanupDomain,
-      trigger: "manual-clean",
       overrideWhitelist,
     });
-    if (response && response.ok) {
-      const cookies = response.entry?.counts?.cookies ?? 0;
-      showStatus(
-        `Cleaned ${cleanupDomain} — ${cookies} cookie${cookies === 1 ? "" : "s"} removed`,
-      );
+    if (response?.ok) {
+      const { counts, failed } = response.entry;
+      const parts = [`${plural(counts.cookies, "cookie")} removed`];
+      if (counts.kept > 0) {
+        parts.push(`${counts.kept} kept for whitelisted sites`);
+      }
+      if (failed) parts.push(`couldn't fully clear ${failed.join(", ")}`);
+      showStatus(`${cleanupDomain}: ${parts.join(", ")}`, Boolean(failed));
       // Refresh "Last cleaned" and cookie count to reflect the new state.
       await render();
     } else {
@@ -73,16 +96,14 @@ async function getActiveTab() {
   return tab || null;
 }
 
-async function getWhitelist() {
-  const { whitelist = {} } = await chrome.storage.local.get("whitelist");
-  return whitelist;
+function plural(count, noun) {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
 async function getCookieCountForDomain(domain) {
-  if (!domain) return null;
   try {
-    const cookies = await chrome.cookies.getAll({ domain });
-    return cookies.length;
+    const cookies = await Cookies.getAll();
+    return cookies.filter((c) => Cookies.belongsTo(c, domain)).length;
   } catch {
     return null;
   }
@@ -134,21 +155,60 @@ function renderHostInfo(hostname, cookieCount) {
   if (cookieCount === null) {
     meta.textContent = "Cookie count unavailable";
   } else {
-    meta.textContent = `${cookieCount} cookie${cookieCount === 1 ? "" : "s"}`;
+    meta.textContent = plural(cookieCount, "cookie");
   }
 
   hostInfoEl.append(host, meta);
   hostBlockEl.hidden = false;
+  cleanNowBtn.hidden = false;
 }
 
-function renderOptions(options, whitelist) {
-  contentEl.innerHTML = "";
+// The main control: one button that keeps the whole site signed in, or drops
+// every entry that currently does.
+function renderKeep(hostname, whitelist) {
+  const matches = Object.keys(whitelist).filter(
+    (entry) =>
+      Utils.getWhitelistMatch(cleanupDomain, { [entry]: true }).matched,
+  );
+  const kept = matches.length > 0;
+  const entry = Utils.getSiteEntry(hostname);
 
-  // Add a header
-  const header = document.createElement("h4");
-  header.className = "options-header";
-  header.textContent = "Whitelist Options"; // or whatever text you want
-  contentEl.appendChild(header);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "keep";
+  button.className = `btn btn-keep ${kept ? "btn-secondary" : "btn-primary"}`;
+  button.textContent = kept ? "Stop keeping me logged in" : "Keep me logged in";
+  button.addEventListener("click", async () => {
+    await Store.updateWhitelist((list) => {
+      if (kept) for (const m of matches) delete list[m];
+      else list[entry.value] = { type: entry.type, addedAt: Date.now() };
+    });
+    await render();
+  });
+
+  const detail = document.createElement("p");
+  detail.className = "keep-detail";
+  detail.textContent = kept
+    ? `Whitelisted by ${matches.join(", ")}`
+    : `Adds ${entry.value} to your whitelist`;
+
+  const wrap = document.createElement("div");
+  wrap.className = "keep";
+  wrap.append(button, detail);
+  return wrap;
+}
+
+function renderOptions(hostname, options, whitelist) {
+  const wasOpen = contentEl.querySelector("details")?.open ?? false;
+  contentEl.innerHTML = "";
+  contentEl.appendChild(renderKeep(hostname, whitelist));
+
+  const details = document.createElement("details");
+  details.className = "advanced";
+  details.open = wasOpen;
+  const summary = document.createElement("summary");
+  summary.textContent = "Choose exactly what to whitelist";
+  details.appendChild(summary);
 
   const list = document.createElement("ul");
   list.className = "options";
@@ -163,7 +223,7 @@ function renderOptions(options, whitelist) {
 
     const button = document.createElement("button");
     button.type = "button";
-    const inWhitelist = Boolean(whitelist[opt.value]);
+    const inWhitelist = Object.hasOwn(whitelist, opt.value);
     button.textContent = inWhitelist ? "Remove" : "Whitelist";
     button.className = inWhitelist ? "btn btn-secondary" : "btn btn-primary";
     button.addEventListener("click", () => toggleWhitelist(opt));
@@ -172,7 +232,8 @@ function renderOptions(options, whitelist) {
     list.appendChild(li);
   }
 
-  contentEl.appendChild(list);
+  details.appendChild(list);
+  contentEl.appendChild(details);
 }
 
 function renderLastCleaned(domain, entry) {
@@ -188,7 +249,7 @@ function renderLastCleaned(domain, entry) {
     detail.textContent = "Never";
   } else {
     const cookies = entry.counts?.cookies ?? 0;
-    detail.textContent = `${formatRelative(entry.timestamp)}, ${cookies} cookie${cookies === 1 ? "" : "s"} removed`;
+    detail.textContent = `${formatRelative(entry.timestamp)}, ${plural(cookies, "cookie")} removed`;
     detail.title = new Date(entry.timestamp).toLocaleString();
   }
 
@@ -197,20 +258,37 @@ function renderLastCleaned(domain, entry) {
 }
 
 async function toggleWhitelist(opt) {
-  const whitelist = await getWhitelist();
-  if (whitelist[opt.value]) {
-    delete whitelist[opt.value];
-  } else {
-    whitelist[opt.value] = { type: opt.type, addedAt: Date.now() };
-  }
-  await chrome.storage.local.set({ whitelist });
+  await Store.updateWhitelist((whitelist) => {
+    if (Object.hasOwn(whitelist, opt.value)) delete whitelist[opt.value];
+    else whitelist[opt.value] = { type: opt.type, addedAt: Date.now() };
+  });
   await render();
+}
+
+async function renderNotice() {
+  const status = await Store.getStatus();
+  noticeEl.hidden = status === "active";
+  pauseBtn.hidden = status !== "active";
+  if (status === "setup") {
+    noticeTextEl.textContent = "Nothing is cleaned automatically until you finish setup.";
+    noticeActionBtn.textContent = "Finish setup";
+  } else if (status === "paused") {
+    noticeTextEl.textContent =
+      "Cleaning is paused. Sites you've closed will be cleaned when you resume.";
+    noticeActionBtn.textContent = "Resume";
+  }
 }
 
 async function render() {
   const tab = await getActiveTab();
   if (!tab || !tab.url) {
     renderUnsupported("No active tab.");
+    return;
+  }
+  if (tab.incognito) {
+    renderUnsupported(
+      "Wipeout Auto ignores Incognito. Chrome clears it when you close the window.",
+    );
     return;
   }
   const hostname = Utils.getHostnameFromUrl(tab.url);
@@ -223,14 +301,15 @@ async function render() {
   const options = Utils.getDomainOptions(hostname);
 
   const [whitelist, cookieCount, lastCleaned] = await Promise.all([
-    getWhitelist(),
+    Store.getWhitelist(),
     getCookieCountForDomain(cleanupDomain),
     getLastCleanedFor(cleanupDomain),
   ]);
 
   renderHostInfo(hostname, cookieCount);
-  renderOptions(options, whitelist);
+  renderOptions(hostname, options, whitelist);
   renderLastCleaned(cleanupDomain, lastCleaned);
 }
 
+renderNotice();
 render();

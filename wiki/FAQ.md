@@ -16,15 +16,15 @@ Check whether it puts auth on a different host than the one you visit. For examp
 - `notion.so` redirects auth through `*.notion.com` (a different registered domain).
 - Many SaaS apps put auth tokens on `auth.<service>.com` while you visit `app.<service>.com`.
 
-Open the site, watch the **Whitelist Options** in the popup, and whitelist whatever wildcard option covers the auth host. If unsure, whitelist both the apex domain you visit and a `*.<auth-host>.com` for the auth host you see during sign-in.
+Open the site, open **Choose exactly what to whitelist** in the popup, and whitelist whatever wildcard option covers the auth host. If unsure, whitelist both the apex domain you visit and a `*.<auth-host>.com` for the auth host you see during sign-in.
 
-## Why is the auto-cleanup delay capped at 30 seconds?
+## Why does a site stay around for 5 minutes when I follow a link away from it?
 
-MV3 service workers shut down when idle. `setTimeout` keeps the worker alive only as long as the timer is pending, and Chrome can still kill the worker under memory pressure. Capping at 30 seconds keeps cleanups reliable.
+You might be signing in or paying on another site and about to come back. Closing the tab cleans up after 5 seconds. Change either delay in [Settings](Settings#delay-when-changing-sites).
 
 ## Does the extension work in Incognito?
 
-Not by default. Chrome requires you to explicitly allow extensions in Incognito on a per-extension basis. Open `chrome://extensions/`, find Wipeout Auto, click **Details**, and enable **Allow in Incognito**. Note that Incognito sessions are already cleared when the last Incognito window closes — so the extension is mostly redundant there.
+No. It ignores Incognito windows and never records their sites. Chrome clears Incognito data when you close the last Incognito window.
 
 ## Will it work in Firefox?
 

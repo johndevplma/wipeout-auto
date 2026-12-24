@@ -1,0 +1,9 @@
+{
+  "name": "wipeout-auto",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/unit.test.js",
+    "test:chrome": "node --test --test-timeout=70000 tests/chrome/*.test.js",
+    "zip": "V=$(node -p \"require('./manifest.json').version\") && rm -f wipeout-auto-$V.zip && zip -rX wipeout-auto-$V.zip manifest.json background.js popup.html popup.js popup.css settings.html settings.js settings.css welcome.html welcome.js lib icons -x '*.DS_Store'"
+  }
+}
